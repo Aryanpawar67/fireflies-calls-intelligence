@@ -5,7 +5,7 @@ const FIREFLIES_GRAPHQL = 'https://api.fireflies.ai/graphql'
 
 const QUERY = `
 {
-  transcripts(limit: 100) {
+  transcripts(limit: 50) {
     id title date duration
     host_email organizer_email
     participants
@@ -52,6 +52,9 @@ export async function POST(req: NextRequest) {
     }
 
     const data = await response.json()
+    if (data?.errors) {
+      return Response.json({ error: JSON.stringify(data.errors) }, { status: 400 })
+    }
     const allTranscripts: RawTranscript[] = data?.data?.transcripts ?? []
     const transcripts = filterTranscriptsByDate(allTranscripts, since)
 
