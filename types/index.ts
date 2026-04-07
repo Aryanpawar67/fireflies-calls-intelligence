@@ -6,7 +6,7 @@ export interface RawTranscript {
   host_email: string
   organizer_email: string
   participants: string[]
-  sentences: { text: string; speaker_name: string }[]
+  sentences?: { text: string; speaker_name: string }[]
   summary: {
     overview?: string
     short_summary?: string
@@ -19,21 +19,30 @@ export interface RawTranscript {
 export interface ProcessedCall {
   id: string
   title: string
-  date: string          // ISO string
-  timestamp: number     // raw Unix ms float
-  duration: number      // minutes, rounded
-  emails: string        // prospect emails joined, filtered by imocha.io
+  date: string
+  timestamp: number
+  duration: number
+  emails: string        // prospect emails only (non-imocha)
   organizer: string
   product: 'TA' | 'TM' | 'Both' | 'Unknown'
   region: string
   summary: string
-  keywords: string      // comma-joined
+  keywords: string
   actions: string
   meetingType: string
   sentenceCount: number
+  sentences: { text: string; speaker_name: string }[]
+  allParticipants: string[]
+  isInternal: boolean   // true = all participants are @imocha.io
 }
 
 export interface ChatMessage {
   role: 'user' | 'assistant'
   content: string
+}
+
+export interface SyncMeta {
+  months: number
+  syncedAt: number
+  totalCalls: number
 }

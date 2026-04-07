@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import type { ProcessedCall } from '@/types'
+import { extractCompany } from '@/lib/extractCompany'
 
 const PRODUCT_COLORS: Record<string, string> = {
   TA: '#3b82f6',
@@ -16,6 +17,7 @@ interface CallCardProps {
 
 export default function CallCard({ call }: CallCardProps) {
   const [expanded, setExpanded] = useState(false)
+  const company = extractCompany(call.allParticipants)
 
   return (
     <div
@@ -36,6 +38,11 @@ export default function CallCard({ call }: CallCardProps) {
             <span className="text-xs px-2 py-0.5 rounded-full text-gray-300" style={{ background: '#1e2d40' }}>
               {call.region}
             </span>
+            {company && (
+              <span className="text-xs font-bold px-2 py-0.5 rounded-full" style={{ background: '#0b0f1a', color: '#f97316', border: '1px solid #f9731640' }}>
+                {company}
+              </span>
+            )}
           </div>
           <p className="text-white font-medium truncate">{call.title}</p>
           <p className="text-gray-400 text-sm truncate mt-0.5">{call.summary || 'No summary available'}</p>

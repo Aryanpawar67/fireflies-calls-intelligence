@@ -33,17 +33,12 @@ export function inferRegion(emails: string, text: string): string {
   return 'Unknown'
 }
 
-export function isProspectCall(raw: RawTranscript): boolean {
-  const hasExternalParticipant = raw.participants.some(
-    email => !email.includes('imocha.io')
-  )
-  return hasExternalParticipant && raw.sentences.length > 5
-}
-
 export function processCall(raw: RawTranscript): ProcessedCall {
   const prospectEmails = raw.participants
     .filter(email => !email.includes('imocha.io'))
     .join(', ')
+
+  const isInternal = !raw.participants.some(email => !email.includes('imocha.io'))
 
   const classifyText = [
     raw.title,
@@ -71,6 +66,9 @@ export function processCall(raw: RawTranscript): ProcessedCall {
     keywords: (raw.summary?.keywords ?? []).join(', '),
     actions: raw.summary?.action_items ?? '',
     meetingType: raw.summary?.meeting_type ?? '',
-    sentenceCount: raw.sentences.length,
+    sentenceCount: raw.sentences?.length ?? 0,
+    sentences: raw.sentences ?? [],
+    allParticipants: raw.participants,
+    isInternal,
   }
 }

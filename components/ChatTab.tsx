@@ -3,6 +3,7 @@
 import { useState, useRef, useEffect } from 'react'
 import type { ChatMessage, ProcessedCall } from '@/types'
 import { buildSystemPrompt } from '@/lib/buildContext'
+import { renderMarkdown } from '@/lib/renderMarkdown'
 
 const QUICK_PROMPTS = [
   'What are the top pain points?',
@@ -78,16 +79,21 @@ export default function ChatTab({ calls, months }: ChatTabProps) {
         ) : (
           messages.map((m, i) => (
             <div key={i} className={`mb-4 ${m.role === 'user' ? 'text-right' : 'text-left'}`}>
-              <span
-                className="inline-block px-4 py-2 rounded-2xl text-sm max-w-[80%] text-left whitespace-pre-wrap"
-                style={{
-                  background: m.role === 'user' ? '#f97316' : '#141929',
-                  color: 'white',
-                  border: m.role === 'assistant' ? '1px solid #1e2d40' : 'none',
-                }}
-              >
-                {m.content}
-              </span>
+              {m.role === 'user' ? (
+                <span
+                  className="inline-block px-4 py-2 rounded-2xl text-sm max-w-[80%] text-left whitespace-pre-wrap"
+                  style={{ background: '#f97316', color: 'white' }}
+                >
+                  {m.content}
+                </span>
+              ) : (
+                <div
+                  className="inline-block px-4 py-3 rounded-2xl text-left max-w-[90%]"
+                  style={{ background: '#141929', border: '1px solid #1e2d40' }}
+                >
+                  {renderMarkdown(m.content)}
+                </div>
+              )}
             </div>
           ))
         )}
