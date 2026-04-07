@@ -19,7 +19,10 @@ export default function App() {
   // On mount: load from DB if data exists
   useEffect(() => {
     fetch('/api/db-calls')
-      .then(r => r.json())
+      .then(r => {
+        if (!r.ok) throw new Error(`DB error: ${r.status}`)
+        return r.json()
+      })
       .then(data => {
         if (data.calls?.length > 0) {
           setCalls(data.calls)
@@ -30,7 +33,10 @@ export default function App() {
           setScreen('setup')
         }
       })
-      .catch(() => setScreen('setup'))
+      .catch(err => {
+        setError(err.message ?? 'Could not connect to database.')
+        setScreen('setup')
+      })
   }, [])
 
   async function handleSync() {
